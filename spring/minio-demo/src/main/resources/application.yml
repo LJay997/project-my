@@ -1,0 +1,24 @@
+server:
+  port: 8090
+
+spring:
+  application:
+    name: minio-demo
+  servlet:
+    multipart:
+      # MinIO 直传不经过后端；但「解析文件」Demo 需要接收上传的 Excel，故放开限制
+      max-file-size: 512MB
+      max-request-size: 512MB
+
+# MinIO 连接与预签名配置（全部走配置，避免硬编码）
+minio:
+  endpoint: http://localhost:9000
+  access-key: admin
+  secret-key: admin123456
+  bucket: demo-bucket
+  # 预签名 URL 有效期（秒）
+  presign-expiry-seconds: 600
+
+logging:
+  level:
+    com.qq.ijay997.miniodemo: info

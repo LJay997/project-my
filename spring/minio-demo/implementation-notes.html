@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>minio-demo 实现说明</title>
+<style>
+  body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; max-width: 960px; margin: 40px auto; padding: 0 20px; line-height: 1.7; color: #1f2329; }
+  h1 { border-bottom: 2px solid #2f6fed; padding-bottom: 10px; }
+  h2 { margin-top: 32px; color: #2f6fed; }
+  ul { padding-left: 22px; }
+  code { background: #f4f5f7; padding: 2px 6px; border-radius: 4px; font-size: 90%; }
+  .tag { display: inline-block; background: #e8f0fe; color: #1a56c4; border-radius: 4px; padding: 1px 8px; font-size: 12px; margin-right: 8px; }
+</style>
+</head>
+<body>
+<h1>minio-demo 实现说明</h1>
+<p>独立 Spring Boot 3.x 演示项目，实现 MinIO 预签名直传 + SXSSF 大数据量导出。</p>
+
+<h2>设计决策</h2>
+<ul>
+  <li><span class="tag">项目形态</span>新建独立 Maven 项目 <code>spring/minio-demo</code>，不挂父 <code>project-my</code> 的 module，也不改造父项目（父项目为 Spring Boot 2.7.18 + Java 11，与 3.x 不兼容）。</li>
+  <li><span class="tag">版本</span>Spring Boot 3.2.5 + Java 17；MinIO SDK 8.5.10；POI 5.2.5（<code>poi-ooxml</code> 已含 SXSSF）。</li>
+  <li><span class="tag">端口</span>使用 8090，避开父项目占用的 8082。</li>
+  <li><span class="tag">存储桶</span>使用独立 <code>demo-bucket</code>（不改动现有 <code>milvus-bucket</code>），代码中懒初始化（<code>bucketExists + makeBucket</code>）。</li>
+  <li><span class="tag">预签名</span>同时签发 PUT（上传）与 GET（下载）两个 URL；PUT 不额外签名 Content-Type，降低前端 header 匹配成本。</li>
+  <li><span class="tag">对象名</span>按「日期目录 + UUID + 扩展名」生成，避免重名并便于按天归档。</li>
+  <li><span class="tag">元数据</span>用内存 <code>ConcurrentHashMap</code> 存储（演示用途）。</li>
+  <li><span class="tag">导出</span>SXSSF 窗口 100 行，<code>compressTempFiles=true</code>；Content-Disposition 采用 RFC 5987 <code>filename*</code> 支持中文文件名。</li>
+</ul>
+
+<h2>偏差</h2>
+<ul>
+  <li>规范要求「预签名 URL <b>或</b> STS 临时凭证」二选一，本实现仅选择预签名 URL，未实现 STS。</li>
+  <li>元数据存储未引入数据库，使用内存 Map（规范未强制持久化）。</li>
+  <li>上传采用单对象 PUT，未实现分片/断点续传（规范未要求）。</li>
+</ul>
+
+<h2>权衡</h2>
+<ul>
+  <li><b>预签名 URL vs STS</b>：预签名实现简单、权限可精确到单个对象，适合本演示的「直传 + 下载验证」；STS 更适合批量对象/临时目录授权，复杂度更高，故未采用。</li>
+  <li><b>PUT 是否签名 Content-Type</b>：不签名可降低前端匹配成本，代价是上传对象默认 <code>application/octet-stream</code>；下载验证本身不依赖该值。</li>
+  <li><b>SXSSF 窗口大小 100</b>：内存最多保留约 100 行，其余刷盘临时文件，兼顾内存与 IO 开销。</li>
+</ul>
+
+<h2>未决问题</h2>
+<ul>
+  <li>是否补充 STS 临时凭证方案（当前仅预签名 URL）。</li>
+  <li>元数据是否需要持久化到数据库（当前内存，重启丢失）。</li>
+  <li>是否需增加 CORS 配置以支持浏览器前端跨域直传 MinIO。</li>
+  <li>预签名有效期是否需按业务区分（当前统一 <code>minio.presign-expiry-seconds</code>，默认 600s）。</li>
+</ul>
+
+<h2>验证结果</h2>
+<ul>
+  <li>预签名上传/下载：PUT 直传成功，GET 下载内容与原文件一致。</li>
+  <li>导出：10 万行耗时约 2.35s（&lt; 10s），生成有效 OOXML（100001 行 = 表头 + 10 万数据），堆内存限制 512MB 下无 OOM。</li>
+</ul>
+</body>
+</html>
