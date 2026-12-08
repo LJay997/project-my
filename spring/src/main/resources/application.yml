@@ -1,6 +1,10 @@
 server:
   port: 8080
 
+# Flowable 默认扫描 processes/，本项目流程文件位于 process/
+flowable:
+  process-definition-location-prefix: classpath:/process/
+
 # MQTT 配置
 mqtt:
   broker-url: tcp://broker.emqx.io:1883

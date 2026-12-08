@@ -1,10 +1,14 @@
 package com.qq.ijay997.outbox;
 
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.expression.spel.standard.SpelExpressionParser;
+import org.springframework.expression.spel.support.StandardEvaluationContext;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
+
+import javax.swing.*;
 
 /**
  * 事务监听器：监听本地消息入队事件。
@@ -27,9 +31,19 @@ public class RemoteCallTransactionListener {
         this.properties = properties;
     }
 
-    @Async("remoteCallExecutor")
-    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+//    @Async("remoteCallExecutor")
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, condition = "#event.status == 'ENQUEUED'")
     public void onMessageEnqueued(RemoteMessageEvent event) {
+        if (!properties.isAutoDispatch()) {
+            log.debug("关闭自动调度，跳过消息 id={}", event.getMessageId());
+            return;
+        }
+        log.debug("事务提交后触发批量发送，消息 id={}", event.getMessageId());
+        outboxService.dispatch();
+    }
+
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, condition = "#event.status != 'ENQUEUED'")
+    public void onMessageEnqueued1(RemoteMessageEvent event) {
         if (!properties.isAutoDispatch()) {
             log.debug("关闭自动调度，跳过消息 id={}", event.getMessageId());
             return;

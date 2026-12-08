@@ -22,8 +22,14 @@
         <org.mapstruct.version>1.6.3</org.mapstruct.version>
         <!-- 与注解处理器路径中的 Lombok 保持一致，JDK 21 需要 1.18.30+ -->
         <lombok.version>1.18.46</lombok.version>
+        <flowable.version>6.8.1</flowable.version>
     </properties>
     <dependencies>
+        <dependency>
+            <groupId>org.flowable</groupId>
+            <artifactId>flowable-spring-boot-starter-process</artifactId>
+            <version>${flowable.version}</version>
+        </dependency>
         <!-- Spring Boot Starter Web -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -211,6 +217,14 @@
             <artifactId>drools-mvel</artifactId>
             <version>${drools.version}</version>
         </dependency>
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-expression</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-expression</artifactId>
+        </dependency>
     </dependencies>
     <build>
         <plugins>
@@ -300,6 +314,16 @@
                 <version>2021.0.8</version>
                 <type>pom</type>
                 <scope>import</scope>
+            </dependency>
+
+            <!--
+                统一 MyBatis 版本：MyBatis-Plus 3.5.7 需要 3.5.16，
+                Flowable 6.8.1 传递的 3.5.10 缺少 Select#affectData。
+            -->
+            <dependency>
+                <groupId>org.mybatis</groupId>
+                <artifactId>mybatis</artifactId>
+                <version>3.5.16</version>
             </dependency>
 
             <!--

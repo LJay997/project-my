@@ -1,6 +1,7 @@
 package com.qq.ijay997.outbox;
 
 import org.springframework.context.ApplicationEvent;
+import org.springframework.expression.spel.standard.SpelExpressionParser;
 
 /**
  * 本地消息入队事件。由 {@link OutboxService} 在业务事务内发布，
@@ -12,6 +13,8 @@ public class RemoteMessageEvent extends ApplicationEvent {
 
     private final Long messageId;
 
+    private String status = "ENQUEUED";
+
     public RemoteMessageEvent(Long messageId) {
         super(messageId);
         this.messageId = messageId;
@@ -19,5 +22,9 @@ public class RemoteMessageEvent extends ApplicationEvent {
 
     public Long getMessageId() {
         return messageId;
+    }
+
+    public String getStatus() {
+        return status;
     }
 }

@@ -92,7 +92,9 @@ public final class LevelConditionProvider {
 
         if (where == null) {
             select.setWhere(levelCondition);
-        } else if (where instanceof OrExpression) {
+        }
+        // 或者是 只要有 Where 无脑加括号
+        else if (where instanceof OrExpression) {
             // OR 表达式必须加括号,否则会变成 a=1 OR (b=2 AND level<=5),语义错误
             select.setWhere(new AndExpression(new Parenthesis(where), levelCondition));
         } else {

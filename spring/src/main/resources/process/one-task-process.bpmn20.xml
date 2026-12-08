@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:flowable="http://flowable.org/bpmn" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:omgdc="http://www.omg.org/spec/DD/20100524/DC" xmlns:omgdi="http://www.omg.org/spec/DD/20100524/DI" typeLanguage="http://www.w3.org/2001/XMLSchema" expressionLanguage="http://www.w3.org/1999/XPath" targetNamespace="http://www.flowable.org/processdef">
+  <process id="sequenceFlowProcess" name="顺序流示例流程">
+    <!-- 定义开始事件 -->
+    <startEvent id="startEvent1" name="开始事件"/>
+    <!-- 定义用户任务 -->
+    <userTask id="userTask1" name="用户任务"/>
+    <!-- 定义结束事件 -->
+    <endEvent id="endEvent1" name="结束事件"/>
+    <!-- 定义顺序流1，连接开始事件和用户任务 -->
+<!--    <sequenceFlow id="seqFlow1" name="sequenceFlow1" sourceRef="startEvent1" targetRef="userTask1"/>-->
+    <!-- 定义顺序流2，连接用户任务和结束事件 -->
+    <sequenceFlow id="seqFlow2" name="sequenceFlow2" sourceRef="userTask1" targetRef="endEvent1"/>
+    <sequenceFlow id="seqFlow" sourceRef="startEvent1" targetRef="userTask1">
+      <conditionExpression xsi:type="tFormalExpression"><![CDATA[${totalPrice > 10000}]]></conditionExpression>
+    </sequenceFlow>
+  </process>
+  <bpmndi:BPMNDiagram id="AUTO_DIAGRAM_sequenceFlowProcess">
+    <bpmndi:BPMNPlane id="AUTO_PLANE_sequenceFlowProcess" bpmnElement="sequenceFlowProcess">
+      <bpmndi:BPMNShape id="AUTO_SHAPE_sequenceFlowProcess_startEvent1" bpmnElement="startEvent1">
+        <omgdc:Bounds x="52.0" y="74.0" width="36.0" height="36.0"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="AUTO_SHAPE_sequenceFlowProcess_endEvent1" bpmnElement="endEvent1">
+        <omgdc:Bounds x="408.0" y="74.0" width="36.0" height="36.0"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="AUTO_SHAPE_sequenceFlowProcess_userTask1" bpmnElement="userTask1">
+        <omgdc:Bounds x="188.0" y="52.0" width="120.0" height="80.0"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="AUTO_EDGE_sequenceFlowProcess_seqFlow1" bpmnElement="seqFlow1">
+        <omgdi:waypoint x="88.0" y="92.0"/>
+        <omgdi:waypoint x="188.0" y="92.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="AUTO_EDGE_sequenceFlowProcess_seqFlow2" bpmnElement="seqFlow2">
+        <omgdi:waypoint x="308.0" y="92.0"/>
+        <omgdi:waypoint x="408.0" y="92.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="AUTO_EDGE_sequenceFlowProcess_seqFlow" bpmnElement="seqFlow">
+        <omgdi:waypoint x="88.0" y="92.0"/>
+        <omgdi:waypoint x="188.0" y="92.0"/>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</definitions>

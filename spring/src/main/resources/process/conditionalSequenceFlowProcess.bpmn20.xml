@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:flowable="http://flowable.org/bpmn" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:omgdc="http://www.omg.org/spec/DD/20100524/DC" xmlns:omgdi="http://www.omg.org/spec/DD/20100524/DI" typeLanguage="http://www.w3.org/2001/XMLSchema" expressionLanguage="http://www.w3.org/1999/XPath" targetNamespace="http://www.flowable.org/processdef">
+  <process id="conditionalSequenceFlowProcess" name="条件顺序流示例流程">
+    <startEvent id="startEvent1"/>
+    <userTask id="userApply" name="采购申请"/>
+    <userTask id="managerApprove" name="财务经理审批"/>
+    <userTask id="directorApprove" name="财务主管审批"/>
+    <endEvent id="endEvent1"/>
+    <sequenceFlow id="seqFlow1" sourceRef="managerApprove" targetRef="endEvent1"/>
+    <sequenceFlow id="seqFlow2" sourceRef="directorApprove" targetRef="endEvent1"/>
+    <sequenceFlow id="seqFlow3" name="totalPrice&lt;10000" sourceRef="userApply" targetRef="managerApprove">
+      <conditionExpression xsi:type="tFormalExpression">${totalPrice&lt;10000}</conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="seqFlow4" name="totalPrice&gt;=10000" sourceRef="userApply" targetRef="directorApprove">
+      <conditionExpression xsi:type="tFormalExpression"/>
+    </sequenceFlow>
+    <sequenceFlow id="seqFlow5" sourceRef="startEvent1" targetRef="userApply"/>
+  </process>
+  <bpmndi:BPMNDiagram id="AUTO_DIAGRAM_conditionalSequenceFlowProcess">
+    <bpmndi:BPMNPlane id="AUTO_PLANE_conditionalSequenceFlowProcess" bpmnElement="conditionalSequenceFlowProcess">
+      <bpmndi:BPMNShape id="AUTO_SHAPE_conditionalSequenceFlowProcess_startEvent1" bpmnElement="startEvent1">
+        <omgdc:Bounds x="52.0" y="87.333336" width="36.0" height="36.0"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="AUTO_SHAPE_conditionalSequenceFlowProcess_endEvent1" bpmnElement="endEvent1">
+        <omgdc:Bounds x="628.0" y="80.0" width="36.0" height="36.0"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="AUTO_SHAPE_conditionalSequenceFlowProcess_userApply" bpmnElement="userApply">
+        <omgdc:Bounds x="188.0" y="65.333336" width="120.0" height="80.0"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="AUTO_SHAPE_conditionalSequenceFlowProcess_managerApprove" bpmnElement="managerApprove">
+        <omgdc:Bounds x="408.0" y="212.0" width="120.0" height="80.0"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="AUTO_SHAPE_conditionalSequenceFlowProcess_directorApprove" bpmnElement="directorApprove">
+        <omgdc:Bounds x="408.0" y="52.0" width="120.0" height="80.0"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="AUTO_EDGE_conditionalSequenceFlowProcess_seqFlow1" bpmnElement="seqFlow1">
+        <omgdi:waypoint x="528.0" y="252.0"/>
+        <omgdi:waypoint x="538.0" y="252.0"/>
+        <omgdi:waypoint x="538.0" y="104.0"/>
+        <omgdi:waypoint x="628.0" y="104.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="AUTO_EDGE_conditionalSequenceFlowProcess_seqFlow2" bpmnElement="seqFlow2">
+        <omgdi:waypoint x="528.0" y="92.0"/>
+        <omgdi:waypoint x="628.0" y="92.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="AUTO_EDGE_conditionalSequenceFlowProcess_seqFlow3" bpmnElement="seqFlow3">
+        <omgdi:waypoint x="308.0" y="118.666664"/>
+        <omgdi:waypoint x="318.0" y="118.666664"/>
+        <omgdi:waypoint x="318.0" y="252.0"/>
+        <omgdi:waypoint x="408.0" y="252.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="AUTO_EDGE_conditionalSequenceFlowProcess_seqFlow4" bpmnElement="seqFlow4">
+        <omgdi:waypoint x="308.0" y="92.0"/>
+        <omgdi:waypoint x="408.0" y="92.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="AUTO_EDGE_conditionalSequenceFlowProcess_seqFlow5" bpmnElement="seqFlow5">
+        <omgdi:waypoint x="88.0" y="105.333336"/>
+        <omgdi:waypoint x="188.0" y="105.333336"/>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</definitions>

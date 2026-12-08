@@ -1,7 +1,9 @@
 package com.qq.ijay997.outbox;
 
+import org.springframework.boot.task.TaskExecutorBuilder;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Primary;
 import org.springframework.scheduling.annotation.EnableAsync;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 
@@ -18,6 +20,12 @@ import java.util.concurrent.ThreadPoolExecutor;
 @Configuration
 @EnableAsync
 public class RemoteCallAsyncConfig {
+
+    @Primary
+    @Bean("applicationTaskExecutor")
+    public ThreadPoolTaskExecutor applicationTaskExecutor(TaskExecutorBuilder builder) {
+        return builder.build();
+    }
 
     @Bean("remoteCallExecutor")
     public ThreadPoolTaskExecutor remoteCallExecutor(RemoteCallProperties properties) {

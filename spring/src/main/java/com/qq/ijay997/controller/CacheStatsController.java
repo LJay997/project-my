@@ -9,7 +9,9 @@ import org.springframework.cache.caffeine.CaffeineCache;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
+import java.io.IOException;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -21,6 +23,19 @@ public class CacheStatsController {
 
     private final CacheManager cacheManager;
 
+    @GetMapping("/stream")
+    public SseEmitter stream() {
+        SseEmitter sseEmitter = new SseEmitter();
+        sseEmitter.onTimeout(() -> log.info("SseEmitter timeout"));
+        sseEmitter.onError((e) -> log.error("SseEmitter error", e));
+        try {
+            sseEmitter.send(SseEmitter.event().data("Cache stats stream started"));
+        } catch (IOException e) {
+            log.error("SseEmitter error", e);
+        }
+        sseEmitter.onCompletion(() -> log.info("SseEmitter completed"));
+        return sseEmitter;
+    }
     @GetMapping
     public Map<String, Object> stats() {
         Map<String, Object> result = new LinkedHashMap<>();
