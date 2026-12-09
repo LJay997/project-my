@@ -1,0 +1,62 @@
+services:
+  spring-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: spring-demo:1.0.0
+    container_name: spring-demo
+    restart: unless-stopped
+    ports:
+      # 宿主机端口可通过环境变量覆盖，避免与本机已启动实例冲突
+      - "${APP_PORT:-8082}:8082"                # 应用端口
+      - "${ARTHAS_TELNET_PORT:-3658}:3658"      # Arthas telnet
+      - "${ARTHAS_HTTP_PORT:-8563}:8563"        # Arthas http
+    environment:
+      TZ: Asia/Shanghai
+      JAVA_OPTS: "-Xms512m -Xmx512m -Duser.timezone=Asia/Shanghai -Djdk.attach.allowAttachSelf=true"
+      # 容器内通过服务名访问 Redis
+      SPRING_REDIS_HOST: redis
+      SPRING_REDIS_PORT: "6379"
+      # 容器内 Arthas 需监听 0.0.0.0 才能通过宿主机映射端口访问
+      SPRING_APPLICATION_JSON: '{"arthas":{"ip":"0.0.0.0"}}'
+      # 不需要 Arthas 时取消注释
+      # SPRING_ARTHAS_ENABLED: "false"
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "timeout 3 bash -c '</dev/tcp/127.0.0.1/8082' || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+    volumes:
+      - arthas-logs:/root/logs/arthas
+    networks:
+      - spring-net
+
+  redis:
+    image: redis:7-alpine
+    container_name: spring-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    # 应用通过容器网络访问，默认不映射到宿主机，避免与本机 6379 冲突
+    # ports:
+    #   - "6379:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    networks:
+      - spring-net
+
+volumes:
+  redis-data:
+  arthas-logs:
+
+networks:
+  spring-net:
+    driver: bridge

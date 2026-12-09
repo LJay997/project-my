@@ -1,0 +1,3 @@
+# 只把可执行 fat jar 送进构建上下文，避免 target、日志等大目录拖慢构建
+*
+!target/spring-1.0-SNAPSHOT.jar

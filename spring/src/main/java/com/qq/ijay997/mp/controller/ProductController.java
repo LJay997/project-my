@@ -1,6 +1,7 @@
 package com.qq.ijay997.mp.controller;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.qq.ijay997.mp.dto.CacheExperimentResult;
 import com.qq.ijay997.mp.entity.Product;
 import com.qq.ijay997.mp.service.ProductService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -94,5 +95,27 @@ public class ProductController {
     @GetMapping("/union")
     public List<Product> union() {
         return productService.listClassifiedAndUnclassified();
+    }
+
+    /**
+     * MyBatis 一级缓存实验 —— 同一个 SqlSession 内两次查询。
+     * <p>在同一个 {@code @Transactional} 事务中，两次 {@code selectById} 共用同一个 SqlSession，
+     * 第二次命中一级缓存，返回的是<b>同一个对象引用</b>。</p>
+     * <p>预期: {@code sameSession=true}, {@code sameReference=true}</p>
+     */
+    @GetMapping("/cache/l1-same-session")
+    public CacheExperimentResult cacheSameSession(@RequestParam(defaultValue = "1") Long id) {
+        return productService.experimentFirstLevelCacheSameSession(id);
+    }
+
+    /**
+     * MyBatis 一级缓存实验 —— 跨 SqlSession 两次查询。
+     * <p>第二次查询用 {@code REQUIRES_NEW} 传播级别开启新事务，获得独立 SqlSession，
+     * 一级缓存不共享，返回<b>不同对象引用</b>。</p>
+     * <p>预期: {@code sameSession=false}, {@code sameReference=false}</p>
+     */
+    @GetMapping("/cache/l1-diff-session")
+    public CacheExperimentResult cacheDiffSession(@RequestParam(defaultValue = "1") Long id) {
+        return productService.experimentFirstLevelCacheDiffSession(id);
     }
 }

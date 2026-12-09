@@ -23,6 +23,8 @@
         <!-- 与注解处理器路径中的 Lombok 保持一致，JDK 21 需要 1.18.30+ -->
         <lombok.version>1.18.46</lombok.version>
         <flowable.version>6.8.1</flowable.version>
+        <!-- Arthas Spring Boot Starter（4.3.x 对应 Spring Boot 2.7.x） -->
+        <arthas.version>4.3.6</arthas.version>
     </properties>
     <dependencies>
         <dependency>
@@ -34,6 +36,17 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+
+        <!--
+            Arthas 诊断工具：starter 会传递 arthas-agent-attach 与 arthas-packaging，
+            经 spring-boot-maven-plugin repackage 后一并打入 fat jar，
+            应用启动时自动 attach 自身进程，无需额外安装 Arthas。
+        -->
+        <dependency>
+            <groupId>com.taobao.arthas</groupId>
+            <artifactId>arthas-spring-boot-starter</artifactId>
+            <version>${arthas.version}</version>
         </dependency>
 
         <!-- Spring Boot Starter Validation (Hibernate Validator) -->

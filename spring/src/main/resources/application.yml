@@ -5,6 +5,14 @@ server:
 flowable:
   process-definition-location-prefix: classpath:/process/
 
+# Arthas 内嵌诊断：fat jar 启动时自动 attach 当前进程
+# 连接方式：telnet 127.0.0.1 3658  或浏览器访问 http://127.0.0.1:8563
+# 默认已禁用 stop 命令；关闭内嵌可设置 spring.arthas.enabled=false
+arthas:
+  app-name: spring-demo
+  telnet-port: 3658
+  http-port: 8563
+
 # MQTT 配置
 mqtt:
   broker-url: tcp://broker.emqx.io:1883
@@ -18,6 +26,9 @@ mqtt:
 spring:
   application:
     name: mqtt-demo
+  # Arthas starter 开关（默认 true，这里显式声明便于排查）
+  arthas:
+    enabled: true
   # Excel 导入文件上传大小限制（Spring Boot 默认单文件 1MB，偏小）
   servlet:
     multipart:
