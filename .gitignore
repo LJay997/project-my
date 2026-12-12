@@ -43,3 +43,6 @@ build/
 *.log
 *.pid
 *.log.gz
+
+### Arthas ###
+arthas-output/

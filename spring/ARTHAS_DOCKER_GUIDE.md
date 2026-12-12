@@ -425,7 +425,137 @@ java -jar arthas-boot.jar 1
 - 应用端口、Arthas telnet 端口、Arthas http 端口均验证可访问
 - 容器内 `java -jar arthas-boot.jar 1` 可正常进入 Arthas 控制台
 
-## 9. 待改进
+## 9. 实战场景演练（API 触发）
+
+场景代码位于 `com.qq.ijay997.arthas` 包：
+
+- `ArthasScenarioController`：暴露触发接口
+- `ArthasScenarioService`：具体场景实现，后台任务使用守护线程，并限制时长与并发
+
+应用启动后即可通过 API 触发。以下示例默认应用端口为 `8082`；使用 Docker 映射端口时替换为实际端口（如 `18082`）。
+
+| 场景 | 请求方式 | 默认参数 |
+|---|---|---|
+| CPU 飙高 | `GET /api/arthas/cpu?seconds=30&threads=2` | 30 秒、2 线程 |
+| 接口超时 | `GET /api/arthas/timeout?delayMs=5000` | 5000 毫秒 |
+| 频繁 GC | `GET /api/arthas/gc?seconds=30&batchMb=2` | 30 秒、每次 2MB |
+| 线程死锁 | `POST /api/arthas/deadlock` | 无 |
+| 死锁状态 | `GET /api/arthas/deadlock/status` | 无 |
+| 解除死锁 | `POST /api/arthas/deadlock/resolve` | 无 |
+| 场景状态 | `GET /api/arthas/status` | 无 |
+
+### 9.1 CPU 飙高
+
+触发：
+
+```bash
+curl "http://localhost:8082/api/arthas/cpu?seconds=60&threads=2"
+```
+
+Arthas 观察：
+
+```bash
+dashboard
+thread -n 3
+profiler start
+profiler status
+profiler stop --format html
+```
+
+- `thread -n 3` 查看最忙的 3 个线程，线程名以 `arthas-scenario-` 开头
+- `profiler stop` 生成的火焰图位于 `arthas-output`，浏览器访问 `http://127.0.0.1:8563/arthas-output/`（容器环境替换为宿主机映射端口，如 `18563`）
+- 也可用 `profiler start -e wall` 观察墙钟耗时分布
+
+### 9.2 接口超时
+
+触发（同步阻塞，curl 会等待）：
+
+```bash
+time curl "http://localhost:8082/api/arthas/timeout?delayMs=5000"
+```
+
+Arthas 定位：
+
+```bash
+trace com.qq.ijay997.arthas.ArthasScenarioService slowBusinessMethod '#cost > 1000'
+stack com.qq.ijay997.arthas.ArthasScenarioService slowBusinessMethod
+profiler start -e wall
+profiler stop --format html
+```
+
+`slowBusinessMethod` 是独立方法，便于 `trace` 直接命中，不会被 Controller 的其他逻辑干扰。
+
+### 9.3 频繁 GC
+
+触发：
+
+```bash
+curl "http://localhost:8082/api/arthas/gc?seconds=60&batchMb=2"
+```
+
+Arthas 观察：
+
+```bash
+dashboard
+jvm
+jfr start -n gc-demo --duration 60s -f /tmp/gc-demo.jfr
+jfr status
+jfr stop -r <记录ID>
+```
+
+容器内还可直接使用 JDK 自带工具：
+
+```bash
+docker exec -it spring-demo jstat -gcutil 1 1000
+```
+
+说明：
+
+- 应用默认 `-Xmx512m`，建议 `batchMb` 不超过 4，避免把堆打满
+- 任务达到时长后自动停止，可通过 `GET /api/arthas/status` 查看 `activeGcTasks`
+
+### 9.4 线程死锁
+
+触发：
+
+```bash
+curl -X POST "http://localhost:8082/api/arthas/deadlock"
+```
+
+接口会返回死锁线程的 ID、状态、锁持有者和栈顶信息。也可以单独查询：
+
+```bash
+curl "http://localhost:8082/api/arthas/deadlock/status"
+```
+
+Arthas 观察：
+
+```bash
+thread -b
+thread
+thread <线程ID>
+```
+
+- 两个线程名分别为 `arthas-deadlock-A`、`arthas-deadlock-B`
+- `thread -b` 会提示存在死锁，并显示相互等待的锁
+
+解除：
+
+```bash
+curl -X POST "http://localhost:8082/api/arthas/deadlock/resolve"
+```
+
+实现使用 `ReentrantLock.lockInterruptibly()`，可以通过中断解除；`synchronized` 造成的死锁无法用这种方式恢复。
+
+### 9.5 场景状态
+
+```bash
+curl "http://localhost:8082/api/arthas/status"
+```
+
+返回当前 CPU 任务线程数、GC 任务数、死锁检测结果，便于确认场景是否仍在运行。
+
+## 10. 待改进
 
 ### 安全
 

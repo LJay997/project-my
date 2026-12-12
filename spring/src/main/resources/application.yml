@@ -10,8 +10,12 @@ flowable:
 # 默认已禁用 stop 命令；关闭内嵌可设置 spring.arthas.enabled=false
 arthas:
   app-name: spring-demo
+  ip: 0.0.0.0
   telnet-port: 3658
   http-port: 8563
+  username: admin
+  password: admin123
+  local-connection-non-auth: false
 
 # MQTT 配置
 mqtt:

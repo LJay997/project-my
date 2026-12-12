@@ -27,6 +27,8 @@ public class SensitiveExcelWriteHandler implements CellWriteHandler {
         if (Boolean.TRUE.equals(context.getHead())) {
             return;
         }
+        // TODO  context.getHeadData().getField().getDeclaringClass()
+        // 使用统一的缓存
         Head head = context.getHeadData();
         if (head == null || head.getField() == null) {
             return;
